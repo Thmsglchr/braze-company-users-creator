@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Braze Sandbox User Creator</title>
+    <style>
+      :root {
+        --bg: #f3f3fb;
+        --panel: #ffffff;
+        --line: #e4e2ef;
+        --text: #1d1a2a;
+        --muted: #6c687e;
+        --purple-900: #2a0b65;
+        --purple-700: #4a1fa3;
+        --purple-500: #6e3cf4;
+        --purple-400: #8458ff;
+        --purple-100: #f0eaff;
+        --danger: #c53a5b;
+        --ok: #22744c;
+        --shadow: 0 12px 30px rgba(37, 21, 91, 0.06);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        font-family: "Avenir Next", "Nunito Sans", "Segoe UI", sans-serif;
+        color: var(--text);
+        background: var(--bg);
+      }
+
+      .app-shell {
+        min-height: 100vh;
+        display: block;
+      }
+
+      .workspace {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .canvas {
+        flex: 1;
+        background: var(--bg);
+        padding: 30px 28px 120px;
+      }
+
+      .content {
+        max-width: 920px;
+        margin: 0 auto;
+      }
+
+      .title-block {
+        text-align: center;
+        margin-bottom: 18px;
+      }
+
+      .title-block h1 {
+        margin: 0;
+        font-size: 2.1rem;
+        letter-spacing: -0.01em;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid #ddd9ea;
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 22px 24px;
+      }
+
+      .panel h2 {
+        margin: 0 0 5px;
+        font-size: 1.8rem;
+      }
+
+      .panel-sub {
+        margin: 0 0 16px;
+        color: var(--muted);
+      }
+
+      form {
+        margin-top: 6px;
+      }
+
+      .grid-row {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 12px;
+        align-items: center;
+        padding: 11px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .grid-row:first-of-type {
+        border-top: 0;
+      }
+
+      .field-label {
+        font-weight: 650;
+      }
+
+      .field-value {
+        min-width: 0;
+      }
+
+      input[type="text"],
+      input[type="password"],
+      input[type="file"],
+      select {
+        width: 100%;
+        border: 1px solid #d2ccdf;
+        border-radius: 10px;
+        background: #fff;
+        color: var(--text);
+        padding: 10px 12px;
+        font: inherit;
+      }
+
+      .inline {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .switch-text {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .btn {
+        appearance: none;
+        border: 0;
+        border-radius: 10px;
+        padding: 10px 16px;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .btn.primary {
+        background: linear-gradient(135deg, var(--purple-500), #5a24ea);
+        color: #fff;
+      }
+
+      .btn.ghost {
+        background: #fff;
+        color: var(--purple-500);
+        border: 1px solid #ccbfff;
+      }
+
+      .btn:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+
+      #status {
+        min-height: 20px;
+        font-weight: 620;
+      }
+
+      #status {
+        margin-top: 13px;
+      }
+
+      #status.error {
+        color: var(--danger);
+      }
+
+      #status.ok {
+        color: var(--ok);
+      }
+
+      #output {
+        margin-top: 12px;
+      }
+
+      .summary {
+        margin-top: 9px;
+        border: 1px solid #d5cafb;
+        border-radius: 10px;
+        background: #f4efff;
+        color: #3f2a84;
+        padding: 12px;
+      }
+
+      table {
+        width: 100%;
+        margin-top: 12px;
+        border-collapse: collapse;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      th,
+      td {
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+        padding: 10px 9px;
+        vertical-align: top;
+        font-size: 0.9rem;
+      }
+
+      th {
+        color: var(--muted);
+        font-size: 0.78rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      td.status-created,
+      td.status-updated,
+      td.status-dry_run {
+        color: var(--ok);
+        font-weight: 700;
+      }
+
+      td.status-failed {
+        color: var(--danger);
+        font-weight: 700;
+      }
+
+      @media (max-width: 760px) {
+        .canvas {
+          padding: 20px 12px 110px;
+        }
+
+        .title-block h1 {
+          font-size: 1.55rem;
+        }
+
+        .panel {
+          padding: 14px;
+        }
+
+        .grid-row {
+          grid-template-columns: 1fr;
+          gap: 8px;
+          padding: 13px 0;
+        }
+
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <div class="workspace">
+        <main class="canvas">
+          <div class="content">
+            <div class="title-block">
+              <h1>Setup SCIM Integration</h1>
+            </div>
+
+            <section class="panel">
+              <h2>SCIM endpoint and token</h2>
+              <p class="panel-sub">Upload a CSV and provision users.</p>
+
+              <form id="import-form">
+                <div class="grid-row">
+                  <div class="field-label">SCIM API endpoint</div>
+                  <div class="field-value">
+                    <input
+                      type="text"
+                      id="restEndpoint"
+                      name="restEndpoint"
+                      placeholder="https://rest.iad-07.braze.com/scim"
+                      autocomplete="off"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid-row">
+                  <div class="field-label">SCIM token</div>
+                  <div class="field-value">
+                    <input
+                      type="password"
+                      id="apiKey"
+                      name="apiKey"
+                      placeholder="SCIM token (with or without Bearer prefix)"
+                      autocomplete="off"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid-row">
+                  <div class="field-label">Service origin</div>
+                  <div class="field-value">
+                    <input
+                      type="text"
+                      id="requestOrigin"
+                      name="requestOrigin"
+                      placeholder="Must exactly match Braze SCIM service origin (example: http://localhost:3000/)"
+                      autocomplete="off"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid-row">
+                  <div class="field-label">CSV file</div>
+                  <div class="field-value">
+                    <input type="file" id="file" name="file" accept=".csv,text/csv" required />
+                  </div>
+                </div>
+
+                <div class="grid-row">
+                  <div class="field-label">Run mode</div>
+                  <div class="field-value inline">
+                    <label class="switch-text">
+                      <input type="checkbox" id="dryRun" name="dryRun" checked />
+                      Dry run
+                    </label>
+                  </div>
+                </div>
+
+                <button type="submit" id="submit-btn" class="btn primary">Import users</button>
+              </form>
+
+              <div id="status"></div>
+              <div id="output"></div>
+            </section>
+          </div>
+        </main>
+
+      </div>
+    </div>
+
+    <script>
+      const form = document.getElementById("import-form");
+      const statusEl = document.getElementById("status");
+      const outputEl = document.getElementById("output");
+      const submitBtn = document.getElementById("submit-btn");
+
+      function setStatus(message, kind) {
+        statusEl.textContent = message || "";
+        statusEl.className = kind || "";
+      }
+
+      function renderJson(value) {
+        return String(value).replace(/[<>&]/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[char]);
+      }
+
+      function renderResult(data) {
+        const summary = `
+          <div class="summary">
+            <strong>Summary:</strong>
+            ${data.totalRows} rows,
+            ${data.summary.created} created,
+            ${data.summary.updated} updated,
+            ${data.summary.dry_run} dry-run,
+            ${data.summary.failed} failed
+          </div>
+        `;
+
+        const rows = data.results
+          .map(
+            (row) => `
+              <tr>
+                <td>${row.rowNumber}</td>
+                <td>${renderJson(row.email)}</td>
+                <td class="status-${row.status}">${renderJson(row.status)}</td>
+                <td>${renderJson(row.message)}</td>
+              </tr>
+            `,
+          )
+          .join("");
+
+        outputEl.innerHTML = `
+          ${summary}
+          <table>
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Message</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        outputEl.innerHTML = "";
+        setStatus("Running import...", "");
+        submitBtn.disabled = true;
+
+        try {
+          const file = document.getElementById("file").files[0];
+          if (!file) {
+            setStatus("Please choose a CSV file.", "error");
+            return;
+          }
+
+          const formData = new FormData();
+          const apiKey = document.getElementById("apiKey").value.trim();
+          const restEndpoint = document.getElementById("restEndpoint").value.trim();
+          const requestOrigin = document.getElementById("requestOrigin").value.trim();
+
+          formData.append("file", file);
+          formData.append("dryRun", String(document.getElementById("dryRun").checked));
+          formData.append("apiKey", apiKey);
+          formData.append("restEndpoint", restEndpoint);
+          formData.append("requestOrigin", requestOrigin);
+
+          const response = await fetch("/api/import", {
+            method: "POST",
+            body: formData,
+          });
+
+          const payload = await response.json();
+          if (!response.ok) {
+            setStatus(payload.error || "Import failed.", "error");
+
+            if (payload.validationErrors) {
+              outputEl.innerHTML = `<pre>${renderJson(JSON.stringify(payload.validationErrors, null, 2))}</pre>`;
+            }
+            return;
+          }
+
+          setStatus("Import completed.", "ok");
+          renderResult(payload);
+        } catch (error) {
+          setStatus(error?.message || "Unexpected error.", "error");
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
